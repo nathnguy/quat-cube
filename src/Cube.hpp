@@ -15,25 +15,23 @@
 class Cube {
 public:
     float length;
-    Vector3D* position; // center of cube
-    Camera* cam;
+    Vector3D position; // center of cube
+    Camera cam;
     
-    Cube(float length);
+    explicit Cube(float length);
     Cube(float length, float x, float y, float z);
-    
-    ~Cube();
     
     void draw(SDL_Renderer* renderer) const;
     void rotate(const Vector3D& axis, float radians);
     
 private:
-    static const int NUM_POINTS = 8;
-    constexpr static const int COLORS[4][3] = {
+    static inline constexpr int NUM_POINTS{ 8 };
+    static inline constexpr int COLORS[4][3]{
         {99, 224, 96},
         {240, 50, 60},
         {163, 65, 224},
         {49, 79, 224}
-    };
+    };      
     
     // 0 - front top left
     // 1 - front top right
@@ -47,9 +45,9 @@ private:
     
     void initPoints();
     
-    void getDisplayPoints(Vector3D displayPoints[]) const;
+    void getDisplayPoints(Vector3D displayPoints[NUM_POINTS]) const;
     void drawLine(SDL_Renderer* renderer,
-                  Vector3D displayPoints[],
+                  Vector3D displayPoints[NUM_POINTS],
                   int p1, int p2) const;
     
 };

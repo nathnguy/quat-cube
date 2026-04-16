@@ -7,19 +7,12 @@
 
 #include "Camera.hpp"
 
-Camera::Camera() {
-    this->position = new Vector3D(0, 0, -350.0f);
-    this->normal = new Vector3D(0, 0, 1);
+Camera::Camera() :
+    position{ 0.0f, 0.0f, -350.0f },
+    normal{ 0.0f, 0.0f, 1.0f }
+{
 }
 
-Camera::~Camera() {
-    delete this->position;
-    delete this->normal;
-}
-
-bool Camera::inView(const Vector3D &point) {
-    Vector3D* vec = point.subtract(*this->position);
-    bool result = this->normal->dot(*vec) >= 0.0f;
-    delete vec;
-    return result;
+bool Camera::inView(const Vector3D& point) const {
+    return this->normal.dot(point.subtract(this->position)) > 0.0f;
 }

@@ -7,24 +7,18 @@
 
 #include "Cube.hpp"
 #include "Quaternion.hpp"
+#include <cassert> // assert
 
-Cube::Cube(float length) {
-    this->length = length;
-    this->position = new Vector3D();
-    this->cam = new Camera();
-    initPoints();
+Cube::Cube(float length) :
+    Cube(length, 0.0f, 0.0f, 0.0f)
+{
 }
 
-Cube::Cube(float length, float x, float y, float z) {
-    this->length = length;
-    this->position = new Vector3D(x, y, z);
-    this->cam = new Camera();
+Cube::Cube(float length, float x, float y, float z) :
+    length(length),
+    position{x, y, z}
+{
     initPoints();
-}
-
-Cube::~Cube() {
-    delete this->position;
-    delete this->cam;
 }
 
 void Cube::draw(SDL_Renderer* renderer) const {
@@ -59,25 +53,26 @@ void Cube::draw(SDL_Renderer* renderer) const {
 }
 
 void Cube::rotate(const Vector3D& axis, float radians) {
-    Quaternion* quat = Quaternion::angleAxisToQuat(radians, axis);
-    Quaternion* inverse = quat->invert_normalized();
+    Quaternion quat = Quaternion::angleAxisToQuat(radians, axis.normalize());
+    Quaternion inverse = quat.conjugate();
     
     for (int i = 0; i < NUM_POINTS; ++i) {
-        Quaternion* vector = new Quaternion(points[i], 0);
-        Quaternion* mult1 = quat->multiply(*vector);
-        Quaternion* mult2 = mult1->multiply(*inverse);
-        
-        points[i].set(*mult2->vec);
-        
-        delete vector; delete mult1; delete mult2;
+        Quaternion product = quat.
+            multiply(Quaternion{ points[i], 0.0f }).
+            multiply(inverse);
+        points[i].set(product.vec);
     }
-    
-    delete quat; delete inverse;
 }
 
 // private
 
-void Cube::drawLine(SDL_Renderer *renderer, Vector3D displayPoints[], int p1, int p2) const {
+void Cube::drawLine(
+    SDL_Renderer *renderer,
+    Vector3D displayPoints[NUM_POINTS],
+    int p1,
+    int p2) const
+{
+    assert(p1 >= 0 && p1 < NUM_POINTS && p2 >= 0 && p2 < NUM_POINTS);
     if (displayPoints[p1].z != 0 &&
         displayPoints[p2].z != 0) {
         SDL_RenderDrawLine(renderer,
@@ -86,23 +81,23 @@ void Cube::drawLine(SDL_Renderer *renderer, Vector3D displayPoints[], int p1, in
     }
 }
 
-void Cube::getDisplayPoints(Vector3D displayPoints[]) const {
+void Cube::getDisplayPoints(Vector3D displayPoints[NUM_POINTS]) const {
 //    Vector3D cam(0, 0, -350.0f); // TODO: movable camera
 //    const float focalDistance = 300.0f;
     
-    const float xOffset = Camera::WINDOW_WIDTH / 2.0f;
-    const float yOffset = Camera::WINDOW_HEIGHT / 2.0f;
+    constexpr float xOffset{ Camera::WINDOW_WIDTH / 2.0f };
+    constexpr float yOffset{ Camera::WINDOW_HEIGHT / 2.0f };
     
     for (int i = 0; i < NUM_POINTS; ++i) {
-        float x = this->points[i].x - this->cam->position->x; // display x
-        float y = this->points[i].y - this->cam->position->y; // display y
-        float d_z = this->points[i].z - this->cam->position->z; // cam transform zs
+        float x = this->points[i].x - this->cam.position.x; // display x
+        float y = this->points[i].y - this->cam.position.y; // display y
+        float deltaZ = this->points[i].z - this->cam.position.z; // cam transform zs
         
-        if (this->cam->inView(this->points[i])) {
+        if (this->cam.inView(this->points[i])) {
             // check that point is in front of the camera
             // FUTURE: add more points so cube can be zoomed into
-            x = (Camera::FOCAL_DISTANCE / d_z) * x + this->cam->position->x + xOffset;
-            y = (Camera::FOCAL_DISTANCE / d_z) * y + this->cam->position->y + yOffset;
+            x = (Camera::FOCAL_DISTANCE / deltaZ) * x + this->cam.position.x + xOffset;
+            y = (Camera::FOCAL_DISTANCE / deltaZ) * y + this->cam.position.y + yOffset;
             
             displayPoints[i].x = x;
             displayPoints[i].y = y;
@@ -116,37 +111,37 @@ void Cube::getDisplayPoints(Vector3D displayPoints[]) const {
 void Cube::initPoints() {
     float offset = this->length / 2.0f;
     
-    this->points[0].set(this->position->x - offset,
-                        this->position->y - offset,
-                        this->position->z - offset);
+    this->points[0].set(this->position.x - offset,
+                        this->position.y - offset,
+                        this->position.z - offset);
 
-    this->points[1].set(this->position->x + offset,
-                        this->position->y - offset,
-                        this->position->z - offset);
+    this->points[1].set(this->position.x + offset,
+                        this->position.y - offset,
+                        this->position.z - offset);
 
-    this->points[2].set(this->position->x + offset,
-                        this->position->y + offset,
-                        this->position->z - offset);
+    this->points[2].set(this->position.x + offset,
+                        this->position.y + offset,
+                        this->position.z - offset);
 
-    this->points[3].set(this->position->x - offset,
-                        this->position->y + offset,
-                        this->position->z - offset);
+    this->points[3].set(this->position.x - offset,
+                        this->position.y + offset,
+                        this->position.z - offset);
 
-    this->points[4].set(this->position->x - offset,
-                        this->position->y + offset,
-                        this->position->z + offset);
+    this->points[4].set(this->position.x - offset,
+                        this->position.y + offset,
+                        this->position.z + offset);
 
-    this->points[5].set(this->position->x + offset,
-                        this->position->y + offset,
-                        this->position->z + offset);
+    this->points[5].set(this->position.x + offset,
+                        this->position.y + offset,
+                        this->position.z + offset);
 
-    this->points[6].set(this->position->x + offset,
-                        this->position->y - offset,
-                        this->position->z + offset);
+    this->points[6].set(this->position.x + offset,
+                        this->position.y - offset,
+                        this->position.z + offset);
 
-    this->points[7].set(this->position->x - offset,
-                        this->position->y - offset,
-                        this->position->z + offset);
+    this->points[7].set(this->position.x - offset,
+                        this->position.y - offset,
+                        this->position.z + offset);
     
     // points after rotating 200 length cube centered at origin
     // 45 degrees around y axis
