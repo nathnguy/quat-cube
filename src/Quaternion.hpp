@@ -12,27 +12,24 @@
 
 class Quaternion {
 public:
-    Vector3D* vec;
-    float scalar;
-    
-    Quaternion();
+    Vector3D vec;
+    float scalar{ 0.0f };
+
     Quaternion(float x, float y, float z, float w);
     Quaternion(const Vector3D& vec, float w);
     
-    ~Quaternion();
-    
     // result is a quaternion that is equivalent to a rotation by
     // quat then a rotation by this
-    Quaternion* multiply(const Quaternion& quat);
+    Quaternion multiply(const Quaternion& quat) const;
     
-    Quaternion* invert();
-    Quaternion* invert_normalized();
+    Quaternion invert() const;
+    Quaternion conjugate() const;
+    
+    float length() const;
+    void normalize();
     
     // axis must be normalized
-    static Quaternion* angleAxisToQuat(float radians, const Vector3D& axis);
-    
-    float length();
-    void normalize();
+    static Quaternion angleAxisToQuat(float radians, const Vector3D& axis);
     
 };
 

@@ -9,16 +9,21 @@
 #include <SDL_image.h>
 #include "Cube.hpp"
 #include "Camera.hpp"
+#include "Vector3D.hpp"
+
+using namespace quat_cube;
+
+static constexpr int c_numAxes{ 4 };
 
 void render(SDL_Renderer*, const Cube&);
-void handleKeyPress(SDL_KeyboardEvent* key, bool rotatingAxes[], float& camVelocity);
-void handleKeyRelease(SDL_KeyboardEvent* key, bool rotatingAxes[], float& camVelocity);
-void keyRotate(Cube& cube, Vector3D axes[], bool rotatingAxes[]);
+void handleKeyPress(SDL_KeyboardEvent* key, bool rotatingAxes[c_numAxes], float& camVelocity);
+void handleKeyRelease(SDL_KeyboardEvent* key, bool rotatingAxes[c_numAxes], float& camVelocity);
+void keyRotate(Cube& cube, bool rotatingAxes[c_numAxes]);
 
 int main(int argc, const char * argv[]) {
     
-    const int FPS = 60;
-    const int FRAME_DELAY = 1000 / FPS;
+    constexpr int FPS{ 60 };
+    constexpr int FRAME_DELAY{ 1000 / FPS };
     
     Uint32 frameStart;
     int frameTime;
@@ -34,16 +39,9 @@ int main(int argc, const char * argv[]) {
     SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, 0);
     
     Cube cube(200, 0, 0, 0);
-    cube.rotate(Vector3D(0, 1, 0), 0.785398f);
-    cube.rotate(Vector3D(1, 0, 0), 0.6245f);
+    cube.rotate(c_vecAxisY, 0.785398f);
+    cube.rotate(c_vecAxisX, 0.6245f);
 //    cube.rotate(Vector3D(0, 0, 1), 0.785398f);
-    
-    Vector3D axes[] = {
-        Vector3D(-1, 0, 0), // w
-        Vector3D(0, 1, 0), // a
-        Vector3D(1, 0, 0), // s
-        Vector3D(0, -1, 0)  // d
-    };
     
     bool rotatingAxes[] = {false, false, false, false};
     float camVelocity = 0.0f;
@@ -72,10 +70,10 @@ int main(int argc, const char * argv[]) {
             }
         }
         
-        keyRotate(cube, axes, rotatingAxes);
+        keyRotate(cube, rotatingAxes);
         
         // zoom in/out camera
-        cube.cam->position->z += camVelocity;
+        cube.cam.position.z += camVelocity;
         
         render(renderer, cube);
         
@@ -107,7 +105,7 @@ void render(SDL_Renderer* renderer, const Cube& cube) {
     SDL_RenderPresent(renderer);
 }
 
-void handleKeyPress(SDL_KeyboardEvent* key, bool rotatingAxes[], float& camVelocity) {
+void handleKeyPress(SDL_KeyboardEvent* key, bool rotatingAxes[c_numAxes], float& camVelocity) {
     switch(key->keysym.sym) {
         case SDLK_w:
             rotatingAxes[0] = true;
@@ -136,7 +134,7 @@ void handleKeyPress(SDL_KeyboardEvent* key, bool rotatingAxes[], float& camVeloc
     }
 }
 
-void handleKeyRelease(SDL_KeyboardEvent* key, bool rotatingAxes[], float& camVelocity) {
+void handleKeyRelease(SDL_KeyboardEvent* key, bool rotatingAxes[c_numAxes], float& camVelocity) {
     switch(key->keysym.sym) {
         case SDLK_w:
             rotatingAxes[0] = false;
@@ -165,10 +163,17 @@ void handleKeyRelease(SDL_KeyboardEvent* key, bool rotatingAxes[], float& camVel
     }
 }
 
-void keyRotate(Cube& cube, Vector3D axes[], bool rotatingAxes[]) {
-    for (int i = 0; i < 4; ++i) {
+void keyRotate(Cube& cube, bool rotatingAxes[c_numAxes]) {
+    constexpr Vector3D c_axes[c_numAxes] {
+        c_vecAxisX.scale(-1.0f), // w
+        c_vecAxisY, // a
+        c_vecAxisX, // s
+        c_vecAxisY.scale(-1.0)  // d
+    };
+
+    for (int i = 0; i < c_numAxes; ++i) {
         if (rotatingAxes[i]) {
-            cube.rotate(axes[i], 0.03f);
+            cube.rotate(c_axes[i], 0.03f);
         }
     }
 }

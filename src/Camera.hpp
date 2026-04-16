@@ -13,18 +13,17 @@
 class Camera {
 public:
     
-    static const int WINDOW_WIDTH = 500;
-    static const int WINDOW_HEIGHT = 500;
-    constexpr static const float FOCAL_DISTANCE = 300.0f;
-    constexpr static const float ZOOM_SPEED = 3.0f;
+    static inline constexpr int WINDOW_WIDTH{ 500 };
+    static inline constexpr int WINDOW_HEIGHT{ 500 };
+    static inline constexpr float FOCAL_DISTANCE{ 300.0f };
+    static inline constexpr float ZOOM_SPEED{ 3.0f };
     
-    Vector3D* position;
-    Vector3D* normal;
+    Vector3D position;
+    Vector3D normal; // facing direction
     
     Camera();
-    ~Camera();
     
-    bool inView(const Vector3D& point);
+    bool inView(const Vector3D& point) const;
 };
 
 #endif /* Camera_hpp */
