@@ -16,12 +16,11 @@ class Cube {
 public:
     float length;
     Vector3D position; // center of cube
-    Camera cam;
     
     explicit Cube(float length);
     Cube(float length, float x, float y, float z);
     
-    void draw(SDL_Renderer* renderer) const;
+    void draw(SDL_Renderer* renderer, const Camera& camera) const;
     void rotate(const Vector3D& axis, float radians);
     
 private:
@@ -45,7 +44,7 @@ private:
     
     void initPoints();
     
-    void getDisplayPoints(Vector3D displayPoints[NUM_POINTS]) const;
+    void getDisplayPoints(const Camera& camera, Vector3D displayPoints[NUM_POINTS]) const;
     void drawLine(SDL_Renderer* renderer,
                   Vector3D displayPoints[NUM_POINTS],
                   int p1, int p2) const;

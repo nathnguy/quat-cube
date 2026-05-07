@@ -9,6 +9,7 @@
 #include <SDL_image.h>
 #include "Cube.hpp"
 #include "Camera.hpp"
+#include "Particle/ParticleSystem.hpp" // particle_system
 #include "Vector3D.hpp"
 
 using namespace quat_cube;
@@ -19,6 +20,8 @@ void render(SDL_Renderer*, const Cube&);
 void handleKeyPress(SDL_KeyboardEvent* key, bool rotatingAxes[c_numAxes], float& camVelocity);
 void handleKeyRelease(SDL_KeyboardEvent* key, bool rotatingAxes[c_numAxes], float& camVelocity);
 void keyRotate(Cube& cube, bool rotatingAxes[c_numAxes]);
+
+static Camera s_camera;
 
 int main(int argc, const char * argv[]) {
     
@@ -42,6 +45,8 @@ int main(int argc, const char * argv[]) {
     cube.rotate(c_vecAxisY, 0.785398f);
     cube.rotate(c_vecAxisX, 0.6245f);
 //    cube.rotate(Vector3D(0, 0, 1), 0.785398f);
+    
+    particle_system::add_cube();
     
     bool rotatingAxes[] = {false, false, false, false};
     float camVelocity = 0.0f;
@@ -73,7 +78,7 @@ int main(int argc, const char * argv[]) {
         keyRotate(cube, rotatingAxes);
         
         // zoom in/out camera
-        cube.cam.position.z += camVelocity;
+        s_camera.position.z += camVelocity;
         
         render(renderer, cube);
         
@@ -97,7 +102,8 @@ void render(SDL_Renderer* renderer, const Cube& cube) {
     
     SDL_SetRenderDrawColor(renderer, 100, 189, 124, 255);
     
-    cube.draw(renderer);
+    cube.draw(renderer, s_camera);
+    particle_system::draw_cubes(renderer, s_camera);
     
     // set background color
     SDL_SetRenderDrawColor(renderer, 135, 135, 135, 255);

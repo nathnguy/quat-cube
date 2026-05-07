@@ -24,6 +24,8 @@ public:
     Camera();
     
     bool inView(const Vector3D& point) const;
+    Vector3D get_screen_location(const Vector3D& point) const;
+    
 };
 
 #endif /* Camera_hpp */

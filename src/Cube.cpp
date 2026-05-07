@@ -21,11 +21,11 @@ Cube::Cube(float length, float x, float y, float z) :
     initPoints();
 }
 
-void Cube::draw(SDL_Renderer* renderer) const {
+void Cube::draw(SDL_Renderer* renderer, const Camera& camera) const {
     // perspective projection
     // convert 3D points to display coordinates
     Vector3D displayPoints[NUM_POINTS];
-    getDisplayPoints(displayPoints);
+    getDisplayPoints(camera, displayPoints);
     
     // TODO: draw lines between points
     // draw front
@@ -81,30 +81,10 @@ void Cube::drawLine(
     }
 }
 
-void Cube::getDisplayPoints(Vector3D displayPoints[NUM_POINTS]) const {
-//    Vector3D cam(0, 0, -350.0f); // TODO: movable camera
-//    const float focalDistance = 300.0f;
-    
-    constexpr float xOffset{ Camera::WINDOW_WIDTH / 2.0f };
-    constexpr float yOffset{ Camera::WINDOW_HEIGHT / 2.0f };
+void Cube::getDisplayPoints(const Camera& camera, Vector3D displayPoints[NUM_POINTS]) const {
     
     for (int i = 0; i < NUM_POINTS; ++i) {
-        float x = this->points[i].x - this->cam.position.x; // display x
-        float y = this->points[i].y - this->cam.position.y; // display y
-        float deltaZ = this->points[i].z - this->cam.position.z; // cam transform zs
-        
-        if (this->cam.inView(this->points[i])) {
-            // check that point is in front of the camera
-            // FUTURE: add more points so cube can be zoomed into
-            x = (Camera::FOCAL_DISTANCE / deltaZ) * x + this->cam.position.x + xOffset;
-            y = (Camera::FOCAL_DISTANCE / deltaZ) * y + this->cam.position.y + yOffset;
-            
-            displayPoints[i].x = x;
-            displayPoints[i].y = y;
-            displayPoints[i].z = 1.0f;
-        } else {
-            displayPoints[i].z = 0.0f;
-        }
+        displayPoints[i] = camera.get_screen_location(points[i]);
     }
 }
 
